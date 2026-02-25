@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Subscribers{% endblock %}
+{% block breadcrumb %}Subscribers{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h4 class="mb-0">Subscribers</h4>
+    <p class="text-secondary small mb-0">SIP user accounts registered on this platform</p>
+  </div>
+  <a href="{{ url_for('subscriber_add') }}" class="btn btn-tv">
+    <i class="bi bi-person-plus me-1"></i>Add Subscriber
+  </a>
+</div>
+
+{# ── Search ── #}
+<form class="mb-3 d-flex gap-2" method="GET">
+  <input class="form-control" name="q" value="{{ q }}"
+         placeholder="Search by username or domain…" style="max-width:320px;">
+  <button class="btn btn-outline-secondary" type="submit">
+    <i class="bi bi-search"></i>
+  </button>
+  {% if q %}
+    <a href="{{ url_for('subscribers') }}" class="btn btn-outline-danger">
+      <i class="bi bi-x"></i>
+    </a>
+  {% endif %}
+</form>
+
+<div class="tv-card">
+  <div class="card-header d-flex justify-content-between">
+    <span><i class="bi bi-people me-2"></i>Subscriber List</span>
+    <span class="badge text-bg-secondary">{{ pager.total }} total</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>ID</th><th>Username</th><th>Domain</th>
+          <th>Email</th><th>RPID</th><th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sub in pager.items %}
+          <tr>
+            <td class="text-secondary small">{{ sub.id }}</td>
+            <td><span class="fw-500">{{ sub.username }}</span></td>
+            <td><span class="text-secondary">{{ sub.domain }}</span></td>
+            <td class="small text-secondary">{{ sub.email_address or '–' }}</td>
+            <td class="small text-secondary">{{ sub.rpid or '–' }}</td>
+            <td class="text-end">
+              <a href="{{ url_for('subscriber_edit', sid=sub.id) }}"
+                 class="btn btn-sm btn-outline-secondary me-1">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="POST"
+                    action="{{ url_for('subscriber_delete', sid=sub.id) }}"
+                    class="d-inline"
+                    onsubmit="return confirm('Delete {{ sub.username }}@{{ sub.domain }}?')">
+                {{ csrf_token() if csrf_token is defined }}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center text-secondary py-5">
+              <i class="bi bi-people display-6 d-block mb-2"></i>No subscribers found
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {# Pagination #}
+  {% if pager.pages > 1 %}
+    <div class="card-footer d-flex justify-content-center">
+      <nav>
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item {% if not pager.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="?page={{ pager.prev_num }}&q={{ q }}">‹</a>
+          </li>
+          {% for p in pager.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
+            {% if p %}
+              <li class="page-item {% if p==pager.page %}active{% endif %}">
+                <a class="page-link" href="?page={{ p }}&q={{ q }}">{{ p }}</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+          {% endfor %}
+          <li class="page-item {% if not pager.has_next %}disabled{% endif %}">
+            <a class="page-link" href="?page={{ pager.next_num }}&q={{ q }}">›</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

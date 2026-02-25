@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Domains{% endblock %}
+{% block breadcrumb %}Domains{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h4 class="mb-0">Domains</h4>
+    <p class="text-secondary small mb-0">SIP domains served by this Kamailio instance</p>
+  </div>
+  <a href="{{ url_for('domain_add') }}" class="btn btn-tv">
+    <i class="bi bi-plus-circle me-1"></i>Add Domain
+  </a>
+</div>
+
+<div class="tv-card">
+  <div class="card-header d-flex justify-content-between">
+    <span><i class="bi bi-globe2 me-2"></i>Domain List</span>
+    <span class="badge text-bg-secondary">{{ pager.total }} total</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>ID</th><th>Domain</th><th>Last Modified</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for d in pager.items %}
+          <tr>
+            <td class="text-secondary small">{{ d.id }}</td>
+            <td><strong>{{ d.domain }}</strong></td>
+            <td class="text-secondary small">
+              {{ d.last_modified.strftime('%Y-%m-%d %H:%M') if d.last_modified else '–' }}
+            </td>
+            <td class="text-end">
+              <form method="POST"
+                    action="{{ url_for('domain_delete', did=d.id) }}"
+                    class="d-inline"
+                    onsubmit="return confirm('Remove domain {{ d.domain }}?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="4" class="text-center text-secondary py-5">
+              <i class="bi bi-globe display-6 d-block mb-2"></i>No domains configured
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pager.pages > 1 %}
+    <div class="card-footer d-flex justify-content-center">
+      <nav><ul class="pagination pagination-sm mb-0">
+        <li class="page-item {% if not pager.has_prev %}disabled{% endif %}">
+          <a class="page-link" href="?page={{ pager.prev_num }}">‹</a>
+        </li>
+        {% for p in pager.iter_pages() %}
+          {% if p %}
+            <li class="page-item {% if p==pager.page %}active{% endif %}">
+              <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+            </li>
+          {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pager.has_next %}disabled{% endif %}">
+          <a class="page-link" href="?page={{ pager.next_num }}">›</a>
+        </li>
+      </ul></nav>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

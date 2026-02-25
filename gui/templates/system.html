@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}System{% endblock %}
+{% block breadcrumb %}System{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h4 class="mb-0">System</h4>
+    <p class="text-secondary small mb-0">Service status and Kamailio runtime statistics</p>
+  </div>
+</div>
+
+{# ── Service tiles ── #}
+<div class="row g-3 mb-4">
+  {% set services = [
+    ('Kamailio', 'hdd-rack', kam_status),
+    ('TVARITAM GUI', 'window', tvaritam_status),
+    ('MySQL / MariaDB', 'database', mysql_status),
+  ] %}
+  {% for name, icon, status in services %}
+    <div class="col-md-4">
+      <div class="tv-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon" style="background:rgba({% if status=='active' %}16,185,129{% else %}239,68,68{% endif %},.1);">
+          <i class="bi bi-{{ icon }}" style="color:{% if status=='active' %}#10b981{% else %}#ef4444{% endif %};"></i>
+        </div>
+        <div>
+          <div class="fw-600">{{ name }}</div>
+          <span class="badge rounded-pill {% if status=='active' %}badge-active{% else %}badge-inactive{% endif %} px-2 mt-1">
+            {{ status | capitalize }}
+          </span>
+        </div>
+        <div class="ms-auto">
+          <form method="POST" action="{{ url_for('service_restart', svc=name.split()[0].lower()) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-warning"
+                    onclick="return confirm('Restart {{ name }}?')"
+                    title="Restart {{ name }}">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="tv-card">
+      <div class="card-header">
+        <i class="bi bi-bar-chart me-2" style="color:var(--tv-accent);"></i>
+        Kamailio Statistics
+      </div>
+      <div class="card-body">
+        {% if kamailio_stats %}
+          <pre class="small mb-0"
+               style="color:#94a3b8;background:rgba(0,0,0,.3);
+                      border-radius:.5rem;padding:1rem;
+                      max-height:400px;overflow-y:auto;">{{ kamailio_stats }}</pre>
+        {% else %}
+          <div class="text-center text-secondary py-4">
+            <i class="bi bi-exclamation-circle d-block mb-2 fs-3"></i>
+            Kamailio statistics unavailable (kamcmd not reachable)
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="tv-card mb-3">
+      <div class="card-header">
+        <i class="bi bi-clock me-2"></i>Uptime
+      </div>
+      <div class="card-body">
+        <code style="color:#00d4aa;">{{ uptime or 'unavailable' }}</code>
+      </div>
+    </div>
+
+    <div class="tv-card">
+      <div class="card-header">
+        <i class="bi bi-terminal me-2"></i>Quick Commands
+      </div>
+      <div class="card-body d-grid gap-2">
+        <form method="POST" action="{{ url_for('service_restart', svc='kamailio') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-warning btn-sm w-100"
+                  onclick="return confirm('Restart Kamailio?')">
+            <i class="bi bi-arrow-clockwise me-1"></i>Restart Kamailio
+          </button>
+        </form>
+        <form method="POST" action="{{ url_for('service_restart', svc='tvaritam') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-secondary btn-sm w-100"
+                  onclick="return confirm('Restart TVARITAM GUI?')">
+            <i class="bi bi-arrow-clockwise me-1"></i>Restart GUI
+          </button>
+        </form>
+        <form method="POST" action="{{ url_for('service_restart', svc='nginx') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-secondary btn-sm w-100"
+                  onclick="return confirm('Restart Nginx?')">
+            <i class="bi bi-arrow-clockwise me-1"></i>Restart Nginx
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  setTimeout(() => location.reload(), 30000);
+</script>
+{% endblock %}

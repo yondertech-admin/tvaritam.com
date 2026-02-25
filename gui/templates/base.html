@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %} – {{ app_name }}</title>
+  <!-- Bootstrap 5 dark -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --tv-accent:   #00d4aa;
+      --tv-accent2:  #0099ff;
+      --tv-dark:     #0a0e1a;
+      --tv-card:     #111827;
+      --tv-border:   #1f2d45;
+      --tv-text:     #e2e8f0;
+      --tv-muted:    #64748b;
+    }
+    html, body { height: 100%; background: var(--tv-dark); color: var(--tv-text); }
+
+    /* ── sidebar ── */
+    #sidebar {
+      width: 240px; min-height: 100vh;
+      background: linear-gradient(180deg, #0d1526 0%, #070c18 100%);
+      border-right: 1px solid var(--tv-border);
+      position: fixed; top: 0; left: 0; z-index: 100;
+      display: flex; flex-direction: column;
+    }
+    .sidebar-brand {
+      padding: 1.25rem 1rem;
+      border-bottom: 1px solid var(--tv-border);
+      text-decoration: none;
+    }
+    .sidebar-brand .brand-name {
+      font-size: 1.35rem; font-weight: 800; letter-spacing: .5px;
+      background: linear-gradient(135deg, var(--tv-accent), var(--tv-accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sidebar-brand .brand-tag {
+      font-size: .68rem; color: var(--tv-muted); letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    #sidebar .nav-link {
+      color: #94a3b8; font-size: .875rem; padding: .55rem 1.25rem;
+      border-radius: .375rem; margin: 1px .5rem;
+      display: flex; align-items: center; gap: .6rem;
+      transition: all .15s ease;
+    }
+    #sidebar .nav-link:hover, #sidebar .nav-link.active {
+      background: rgba(0,212,170,.1); color: var(--tv-accent);
+    }
+    #sidebar .nav-link i { font-size: 1rem; width: 1.2rem; text-align: center; }
+    .nav-section {
+      font-size: .65rem; text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--tv-muted); padding: .75rem 1.25rem .2rem;
+    }
+    .sidebar-footer {
+      margin-top: auto; padding: 1rem 1.25rem;
+      border-top: 1px solid var(--tv-border);
+      font-size: .75rem; color: var(--tv-muted);
+    }
+
+    /* ── main ── */
+    #main-content { margin-left: 240px; min-height: 100vh; }
+    .topbar {
+      background: rgba(11,17,31,.9); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--tv-border);
+      padding: .6rem 1.5rem; position: sticky; top: 0; z-index: 99;
+    }
+    .page-body { padding: 1.5rem; }
+
+    /* ── cards ── */
+    .tv-card {
+      background: var(--tv-card); border: 1px solid var(--tv-border);
+      border-radius: .75rem;
+    }
+    .tv-card .card-header {
+      background: rgba(255,255,255,.03); border-bottom: 1px solid var(--tv-border);
+      padding: .75rem 1.25rem; font-weight: 600; font-size: .9rem;
+    }
+
+    /* ── stat tiles ── */
+    .stat-tile {
+      background: var(--tv-card); border: 1px solid var(--tv-border);
+      border-radius: .75rem; padding: 1.25rem;
+      transition: transform .15s ease, border-color .15s ease;
+    }
+    .stat-tile:hover { transform: translateY(-2px); border-color: var(--tv-accent); }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: .5rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+    .stat-value { font-size: 1.9rem; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: .8rem; color: var(--tv-muted); margin-top: .2rem; }
+
+    /* ── status badge ── */
+    .badge-active   { background: rgba(16,185,129,.15); color: #10b981; }
+    .badge-inactive { background: rgba(239,68,68,.15);  color: #ef4444; }
+
+    /* ── tables ── */
+    .table { --bs-table-color: var(--tv-text); --bs-table-bg: transparent;
+             --bs-table-border-color: var(--tv-border); }
+    .table thead th { background: rgba(255,255,255,.03);
+                      color: var(--tv-muted); font-size: .75rem;
+                      text-transform: uppercase; letter-spacing: .8px;
+                      border-bottom: 1px solid var(--tv-border); }
+    .table > tbody > tr:hover > td { background: rgba(255,255,255,.03); }
+
+    /* ── forms ── */
+    .form-control, .form-select {
+      background: #0f172a; border-color: var(--tv-border);
+      color: var(--tv-text);
+    }
+    .form-control:focus, .form-select:focus {
+      background: #0f172a; border-color: var(--tv-accent);
+      color: var(--tv-text); box-shadow: 0 0 0 3px rgba(0,212,170,.15);
+    }
+    .form-label { font-size: .85rem; color: #94a3b8; margin-bottom: .35rem; }
+
+    /* ── buttons ── */
+    .btn-tv {
+      background: linear-gradient(135deg, var(--tv-accent), var(--tv-accent2));
+      border: none; color: #0a0e1a; font-weight: 600;
+    }
+    .btn-tv:hover { opacity: .9; color: #0a0e1a; }
+
+    /* ── alerts ── */
+    .alert { border-radius: .5rem; border-left: 3px solid; }
+    .alert-success { border-left-color: #10b981; }
+    .alert-danger  { border-left-color: #ef4444; }
+    .alert-warning { border-left-color: #f59e0b; }
+    .alert-info    { border-left-color: var(--tv-accent2); }
+
+    /* ── scrollbar ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--tv-border); border-radius: 99px; }
+
+    /* ── responsive ── */
+    @media (max-width: 767px) {
+      #sidebar { transform: translateX(-100%); transition: .25s; }
+      #sidebar.show { transform: none; }
+      #main-content { margin-left: 0; }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{# ── Sidebar ── #}
+<nav id="sidebar">
+  <a href="{{ url_for('dashboard') }}" class="sidebar-brand d-block">
+    <div class="brand-name">{{ app_name }}</div>
+    <div class="brand-tag">{{ app_tagline }}</div>
+  </a>
+
+  <div class="mt-2">
+    <div class="nav-section">Overview</div>
+    <a href="{{ url_for('dashboard') }}"
+       class="nav-link {% if request.endpoint=='dashboard' %}active{% endif %}">
+      <i class="bi bi-speedometer2"></i> Dashboard
+    </a>
+
+    <div class="nav-section">SIP Management</div>
+    <a href="{{ url_for('subscribers') }}"
+       class="nav-link {% if 'subscriber' in request.endpoint %}active{% endif %}">
+      <i class="bi bi-people"></i> Subscribers
+    </a>
+    <a href="{{ url_for('domains') }}"
+       class="nav-link {% if 'domain' in request.endpoint %}active{% endif %}">
+      <i class="bi bi-globe2"></i> Domains
+    </a>
+    <a href="{{ url_for('dispatcher') }}"
+       class="nav-link {% if 'dispatcher' in request.endpoint %}active{% endif %}">
+      <i class="bi bi-diagram-3"></i> Dispatcher
+    </a>
+    <a href="{{ url_for('permissions') }}"
+       class="nav-link {% if 'permission' in request.endpoint %}active{% endif %}">
+      <i class="bi bi-shield-check"></i> ACL / Permissions
+    </a>
+    <a href="{{ url_for('registrations') }}"
+       class="nav-link {% if 'registration' in request.endpoint %}active{% endif %}">
+      <i class="bi bi-telephone-inbound"></i> Registrations
+    </a>
+
+    <div class="nav-section">Reporting</div>
+    <a href="{{ url_for('cdr') }}"
+       class="nav-link {% if 'cdr' in request.endpoint %}active{% endif %}">
+      <i class="bi bi-journal-text"></i> CDR / Accounting
+    </a>
+
+    <div class="nav-section">Administration</div>
+    <a href="{{ url_for('system') }}"
+       class="nav-link {% if request.endpoint=='system' %}active{% endif %}">
+      <i class="bi bi-hdd-rack"></i> System
+    </a>
+    <a href="{{ url_for('settings') }}"
+       class="nav-link {% if request.endpoint=='settings' %}active{% endif %}">
+      <i class="bi bi-gear"></i> Settings
+    </a>
+    <a href="{{ url_for('logout') }}" class="nav-link text-danger">
+      <i class="bi bi-box-arrow-left"></i> Log Out
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge rounded-pill badge-active px-2">&#x25cf; Live</span>
+      <span>{{ now.strftime('%H:%M UTC') }}</span>
+    </div>
+    <div class="mt-1">{{ app_name }}.COM Platform</div>
+  </div>
+</nav>
+
+{# ── Main ── #}
+<div id="main-content">
+  <div class="topbar d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-sm btn-outline-secondary d-md-none"
+              onclick="document.getElementById('sidebar').classList.toggle('show')">
+        <i class="bi bi-list"></i>
+      </button>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0 small">
+          <li class="breadcrumb-item text-muted">{{ app_name }}</li>
+          <li class="breadcrumb-item active">{% block breadcrumb %}Home{% endblock %}</li>
+        </ol>
+      </nav>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge rounded-pill badge-active small">admin</span>
+    </div>
+  </div>
+
+  <div class="page-body">
+    {# Flash messages #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mb-3">
+          {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }} alert-dismissible fade show py-2" role="alert">
+              <i class="bi bi-{% if cat=='success' %}check-circle{% elif cat=='danger' %}exclamation-triangle{% elif cat=='warning' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+              {{ msg }}
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

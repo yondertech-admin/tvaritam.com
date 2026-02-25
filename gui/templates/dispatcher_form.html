@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('dispatcher') }}" class="text-decoration-none text-secondary">Dispatcher</a> / {{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="tv-card">
+      <div class="card-header"><i class="bi bi-diagram-3 me-2"></i>{{ title }}</div>
+      <div class="card-body">
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              {{ form.setid.label(class="form-label") }}
+              {{ form.setid(class="form-control", value=form.setid.data or 1) }}
+            </div>
+            <div class="col-md-8">
+              {{ form.destination.label(class="form-label") }}
+              {{ form.destination(class="form-control" + (" is-invalid" if form.destination.errors else ""),
+                                  placeholder="sip:192.168.1.10:5060") }}
+              {% if form.destination.errors %}
+                <div class="invalid-feedback">{{ form.destination.errors[0] }}</div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              {{ form.flags.label(class="form-label") }}
+              {{ form.flags(class="form-control", value=form.flags.data or 0) }}
+            </div>
+            <div class="col-md-4">
+              {{ form.priority.label(class="form-label") }}
+              {{ form.priority(class="form-control", value=form.priority.data or 0) }}
+            </div>
+            <div class="col-md-4">
+              {{ form.attrs.label(class="form-label") }}
+              {{ form.attrs(class="form-control", placeholder="optional") }}
+            </div>
+          </div>
+          <div class="mb-4">
+            {{ form.description.label(class="form-label") }}
+            {{ form.description(class="form-control", placeholder="Human-readable label") }}
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-tv px-4">
+              <i class="bi bi-check-lg me-1"></i>{{ action }}
+            </button>
+            <a href="{{ url_for('dispatcher') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

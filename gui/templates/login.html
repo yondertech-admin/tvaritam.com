@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login – TVARITAM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --tv-accent:  #00d4aa;
+      --tv-accent2: #0099ff;
+      --tv-dark:    #0a0e1a;
+    }
+    body {
+      background: radial-gradient(ellipse at 30% 20%, rgba(0,212,170,.08) 0%, transparent 60%),
+                  radial-gradient(ellipse at 70% 80%, rgba(0,153,255,.06) 0%, transparent 60%),
+                  var(--tv-dark);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    }
+    .login-card {
+      width: 100%; max-width: 420px;
+      background: rgba(17,24,39,.95);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 1rem;
+      padding: 2.5rem;
+      backdrop-filter: blur(20px);
+    }
+    .brand-name {
+      font-size: 2rem; font-weight: 900; letter-spacing: 1px;
+      background: linear-gradient(135deg, var(--tv-accent), var(--tv-accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-tag {
+      font-size: .75rem; color: #64748b; letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .form-control {
+      background: rgba(255,255,255,.05);
+      border-color: rgba(255,255,255,.1);
+      color: #e2e8f0;
+    }
+    .form-control:focus {
+      background: rgba(255,255,255,.07);
+      border-color: var(--tv-accent);
+      box-shadow: 0 0 0 3px rgba(0,212,170,.15);
+      color: #e2e8f0;
+    }
+    .btn-login {
+      background: linear-gradient(135deg, var(--tv-accent), var(--tv-accent2));
+      border: none; font-weight: 700; color: #0a0e1a;
+      padding: .75rem; font-size: .95rem;
+      transition: opacity .2s;
+    }
+    .btn-login:hover { opacity: .9; color: #0a0e1a; }
+    .lock-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, rgba(0,212,170,.2), rgba(0,153,255,.2));
+      border-radius: .75rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; color: var(--tv-accent);
+    }
+  </style>
+</head>
+<body>
+<div class="login-card">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <div class="lock-icon"><i class="bi bi-shield-lock"></i></div>
+    <div>
+      <div class="brand-name">TVARITAM</div>
+      <div class="brand-tag">SIP Infrastructure Platform</div>
+    </div>
+  </div>
+
+  <p class="text-secondary mb-4" style="font-size:.875rem;">
+    Sign in with your administrator password to manage the SIP server.
+  </p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} py-2 mb-3" role="alert">
+          <i class="bi bi-exclamation-circle me-2"></i>{{ msg }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="{{ url_for('login') }}" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="mb-3">
+      <label class="form-label text-secondary small">Administrator Password</label>
+      <div class="input-group">
+        <span class="input-group-text" style="background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1);">
+          <i class="bi bi-key text-secondary"></i>
+        </span>
+        {{ form.password(class="form-control", placeholder="Enter admin password", id="pwd") }}
+        <button class="btn btn-outline-secondary" type="button"
+                onclick="var f=document.getElementById('pwd');f.type=f.type=='password'?'text':'password'">
+          <i class="bi bi-eye"></i>
+        </button>
+      </div>
+      {% if form.password.errors %}
+        <div class="text-danger small mt-1">{{ form.password.errors[0] }}</div>
+      {% endif %}
+    </div>
+    <button type="submit" class="btn btn-login w-100 mt-1">
+      <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+    </button>
+  </form>
+
+  <div class="text-center mt-4 text-secondary" style="font-size:.75rem;">
+    TVARITAM.COM &copy; {{ now.year }} &mdash; Kamailio Web Management
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

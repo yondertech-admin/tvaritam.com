@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}CDR / Accounting{% endblock %}
+{% block breadcrumb %}CDR / Accounting{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h4 class="mb-0">Call Detail Records</h4>
+    <p class="text-secondary small mb-0">SIP transaction accounting log</p>
+  </div>
+  <a href="{{ url_for('cdr_export') }}" class="btn btn-outline-secondary">
+    <i class="bi bi-download me-1"></i>Export CSV
+  </a>
+</div>
+
+{# ── Filters ── #}
+<form class="tv-card p-3 mb-3" method="GET">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small">From Date</label>
+      <input type="date" class="form-control form-control-sm"
+             name="date_from" value="{{ date_from }}">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">To Date</label>
+      <input type="date" class="form-control form-control-sm"
+             name="date_to" value="{{ date_to }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small">Search (CallID / IP / User)</label>
+      <input class="form-control form-control-sm" name="q"
+             value="{{ q }}" placeholder="Search…">
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+      <button class="btn btn-tv btn-sm flex-fill" type="submit">
+        <i class="bi bi-search"></i>
+      </button>
+      <a href="{{ url_for('cdr') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-x"></i>
+      </a>
+    </div>
+  </div>
+</form>
+
+<div class="tv-card">
+  <div class="card-header d-flex justify-content-between">
+    <span><i class="bi bi-journal-text me-2"></i>Records</span>
+    <span class="badge text-bg-secondary">{{ pager.total }} total</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0">
+      <thead>
+        <tr>
+          <th>Time</th><th>Method</th><th>Call-ID</th>
+          <th>Src IP</th><th>Dst User</th><th>Dst Domain</th>
+          <th>Code</th><th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in pager.items %}
+          <tr>
+            <td class="text-secondary small text-nowrap">
+              {{ r.time.strftime('%Y-%m-%d %H:%M:%S') if r.time else '–' }}
+            </td>
+            <td>
+              <span class="badge" style="background:rgba(0,153,255,.15);color:#60a5fa;">
+                {{ r.method or '–' }}
+              </span>
+            </td>
+            <td class="small text-secondary" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              <span title="{{ r.callid }}">{{ r.callid or '–' }}</span>
+            </td>
+            <td class="small">{{ r.src_ip or '–' }}:{{ r.src_port or '' }}</td>
+            <td class="small">{{ r.dst_ouser or '–' }}</td>
+            <td class="small text-secondary">{{ r.dst_domain or '–' }}</td>
+            <td>
+              <span class="badge {% if r.sip_code and r.sip_code[0]=='2' %}text-bg-success
+                                 {% elif r.sip_code and r.sip_code[0]=='4' %}text-bg-danger
+                                 {% elif r.sip_code and r.sip_code[0]=='5' %}text-bg-warning
+                                 {% else %}text-bg-secondary{% endif %}">
+                {{ r.sip_code or '–' }}
+              </span>
+            </td>
+            <td class="small text-secondary">{{ r.sip_reason or '–' }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="8" class="text-center text-secondary py-5">
+              <i class="bi bi-journal-x display-6 d-block mb-2"></i>No CDR records found
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pager.pages > 1 %}
+    <div class="card-footer d-flex justify-content-center">
+      <nav><ul class="pagination pagination-sm mb-0">
+        <li class="page-item {% if not pager.has_prev %}disabled{% endif %}">
+          <a class="page-link"
+             href="?page={{ pager.prev_num }}&date_from={{ date_from }}&date_to={{ date_to }}&q={{ q }}">‹</a>
+        </li>
+        {% for p in pager.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
+          {% if p %}
+            <li class="page-item {% if p==pager.page %}active{% endif %}">
+              <a class="page-link"
+                 href="?page={{ p }}&date_from={{ date_from }}&date_to={{ date_to }}&q={{ q }}">{{ p }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+        <li class="page-item {% if not pager.has_next %}disabled{% endif %}">
+          <a class="page-link"
+             href="?page={{ pager.next_num }}&date_from={{ date_from }}&date_to={{ date_to }}&q={{ q }}">›</a>
+        </li>
+      </ul></nav>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

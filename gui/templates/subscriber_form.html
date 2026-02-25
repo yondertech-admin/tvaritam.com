@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('subscribers') }}" class="text-decoration-none text-secondary">Subscribers</a> / {{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="tv-card">
+      <div class="card-header">
+        <i class="bi bi-person-{% if action=='Add' %}plus{% else %}pencil{% endif %} me-2"></i>
+        {{ title }}
+      </div>
+      <div class="card-body">
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+
+          {% if action == 'Add' %}
+            <div class="mb-3">
+              {{ form.username.label(class="form-label") }}
+              {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), placeholder="e.g. alice") }}
+              {% if form.username.errors %}
+                <div class="invalid-feedback">{{ form.username.errors[0] }}</div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              {{ form.domain.label(class="form-label") }}
+              {{ form.domain(class="form-control" + (" is-invalid" if form.domain.errors else ""), placeholder="e.g. sip.example.com") }}
+              {% if form.domain.errors %}
+                <div class="invalid-feedback">{{ form.domain.errors[0] }}</div>
+              {% endif %}
+            </div>
+          {% else %}
+            <div class="mb-3">
+              <label class="form-label">SIP Address</label>
+              <input class="form-control" value="{{ sub.username }}@{{ sub.domain }}" readonly>
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            {{ form.password.label(class="form-label") }}
+            {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="{% if action != 'Add' %}Leave blank to keep current{% endif %}") }}
+            {% if form.password.errors %}
+              <div class="invalid-feedback">{{ form.password.errors[0] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            {{ form.email_address.label(class="form-label") }}
+            {{ form.email_address(class="form-control", placeholder="user@example.com") }}
+          </div>
+
+          <div class="mb-4">
+            {{ form.rpid.label(class="form-label") }}
+            {{ form.rpid(class="form-control", placeholder="Remote-Party-ID (optional)") }}
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-tv px-4">
+              <i class="bi bi-check-lg me-1"></i>{{ action }}
+            </button>
+            <a href="{{ url_for('subscribers') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block breadcrumb %}Error{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column align-items-center justify-content-center py-5">
+  <div class="text-center" style="max-width:480px;">
+    <div style="font-size:5rem;font-weight:900;
+                background:linear-gradient(135deg,#ef4444,#f97316);
+                -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+                line-height:1;">
+      {{ code }}
+    </div>
+    <h4 class="mt-2 mb-1">{{ message }}</h4>
+    <p class="text-secondary mb-4">
+      {% if code == 404 %}
+        The page you're looking for doesn't exist on this TVARITAM instance.
+      {% elif code == 403 %}
+        You don't have permission to access this resource.
+      {% else %}
+        Something went wrong on the server. Check the logs for details.
+      {% endif %}
+    </p>
+    <div class="d-flex gap-2 justify-content-center">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-tv px-4">
+        <i class="bi bi-house me-1"></i>Dashboard
+      </a>
+      <button onclick="history.back()" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Go Back
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}

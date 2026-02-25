@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block breadcrumb %}Settings{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h4 class="mb-0">Settings</h4>
+  <p class="text-secondary small mb-0">Platform configuration and admin credentials</p>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="tv-card">
+      <div class="card-header">
+        <i class="bi bi-key me-2"></i>Change Admin Password
+      </div>
+      <div class="card-body">
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.new_password.label(class="form-label") }}
+            {{ form.new_password(class="form-control", placeholder="New password") }}
+          </div>
+          <div class="mb-4">
+            {{ form.confirm_pass.label(class="form-label") }}
+            {{ form.confirm_pass(class="form-control", placeholder="Confirm new password") }}
+          </div>
+          <button type="submit" class="btn btn-tv">
+            <i class="bi bi-check-lg me-1"></i>Update Password
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="tv-card">
+      <div class="card-header">
+        <i class="bi bi-info-circle me-2"></i>Platform Info
+      </div>
+      <div class="card-body">
+        <table class="table table-sm">
+          <tbody>
+            <tr>
+              <td class="text-secondary">Platform</td>
+              <td><strong>TVARITAM.COM SIP Infrastructure</strong></td>
+            </tr>
+            <tr>
+              <td class="text-secondary">SIP Engine</td>
+              <td><code style="color:#00d4aa;">Kamailio 5.8</code></td>
+            </tr>
+            <tr>
+              <td class="text-secondary">Web Framework</td>
+              <td><code style="color:#60a5fa;">Flask + Gunicorn</code></td>
+            </tr>
+            <tr>
+              <td class="text-secondary">Database</td>
+              <td><code style="color:#f472b6;">MySQL / MariaDB</code></td>
+            </tr>
+            <tr>
+              <td class="text-secondary">Reverse Proxy</td>
+              <td><code style="color:#86efac;">Nginx</code></td>
+            </tr>
+            <tr>
+              <td class="text-secondary">Config Dir</td>
+              <td><code>/etc/kamailio/</code></td>
+            </tr>
+            <tr>
+              <td class="text-secondary">App Dir</td>
+              <td><code>/opt/tvaritam/</code></td>
+            </tr>
+            <tr>
+              <td class="text-secondary">Logs</td>
+              <td><code>/opt/tvaritam/logs/</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

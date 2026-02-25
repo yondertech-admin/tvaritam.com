@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dispatcher{% endblock %}
+{% block breadcrumb %}Dispatcher{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h4 class="mb-0">Dispatcher</h4>
+    <p class="text-secondary small mb-0">Load-balancing and failover destination groups</p>
+  </div>
+  <a href="{{ url_for('dispatcher_add') }}" class="btn btn-tv">
+    <i class="bi bi-plus-circle me-1"></i>Add Entry
+  </a>
+</div>
+
+<div class="tv-card">
+  <div class="card-header d-flex justify-content-between">
+    <span><i class="bi bi-diagram-3 me-2"></i>Dispatcher Entries</span>
+    <span class="badge text-bg-secondary">{{ pager.total }} total</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>ID</th><th>Set</th><th>Destination URI</th>
+          <th>Flags</th><th>Priority</th><th>Description</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in pager.items %}
+          <tr>
+            <td class="text-secondary small">{{ d.id }}</td>
+            <td>
+              <span class="badge" style="background:rgba(168,85,247,.15);color:#c084fc;">
+                Set {{ d.setid }}
+              </span>
+            </td>
+            <td><code class="small" style="color:#67e8f9;">{{ d.destination }}</code></td>
+            <td class="text-secondary small">{{ d.flags }}</td>
+            <td class="text-secondary small">{{ d.priority }}</td>
+            <td class="text-secondary small">{{ d.description or '–' }}</td>
+            <td class="text-end">
+              <form method="POST"
+                    action="{{ url_for('dispatcher_delete', did=d.id) }}"
+                    class="d-inline"
+                    onsubmit="return confirm('Remove dispatcher entry {{ d.id }}?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" class="text-center text-secondary py-5">
+              <i class="bi bi-diagram-3 display-6 d-block mb-2"></i>No dispatcher entries
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

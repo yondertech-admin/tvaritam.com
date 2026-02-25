@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}ACL / Permissions{% endblock %}
+{% block breadcrumb %}ACL / Permissions{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <div>
+    <h4 class="mb-0">ACL / Permissions</h4>
+    <p class="text-secondary small mb-0">IP-based access control for Kamailio routing</p>
+  </div>
+  <a href="{{ url_for('permission_add') }}" class="btn btn-tv">
+    <i class="bi bi-shield-plus me-1"></i>Add Entry
+  </a>
+</div>
+
+<div class="tv-card">
+  <div class="card-header d-flex justify-content-between">
+    <span><i class="bi bi-shield-check me-2"></i>Address ACL</span>
+    <span class="badge text-bg-secondary">{{ pager.total }} entries</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>ID</th><th>Group</th><th>IP Address</th>
+          <th>Mask</th><th>Port</th><th>Tag</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in pager.items %}
+          <tr>
+            <td class="text-secondary small">{{ a.id }}</td>
+            <td>
+              <span class="badge" style="background:rgba(245,158,11,.15);color:#fbbf24;">
+                Group {{ a.grp }}
+              </span>
+            </td>
+            <td><code class="small" style="color:#86efac;">{{ a.ip_addr }}</code></td>
+            <td class="text-secondary small">/{{ a.mask }}</td>
+            <td class="text-secondary small">{{ a.port or 'any' }}</td>
+            <td class="text-secondary small">{{ a.tag or '–' }}</td>
+            <td class="text-end">
+              <form method="POST"
+                    action="{{ url_for('permission_delete', aid=a.id) }}"
+                    class="d-inline"
+                    onsubmit="return confirm('Remove ACL entry {{ a.ip_addr }}?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="7" class="text-center text-secondary py-5">
+              <i class="bi bi-shield-x display-6 d-block mb-2"></i>No ACL entries configured
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
