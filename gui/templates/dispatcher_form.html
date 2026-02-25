@@ -43,10 +43,12 @@
             {{ form.description(class="form-control", placeholder="Human-readable label") }}
           </div>
           <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-tv px-4">
+            <button type="submit" class="btn btn-tv px-4"
+                    data-tv-tip="Save Dispatcher Entry|Add this SIP destination to the Kamailio dispatcher table. Kamailio will automatically reload and begin routing calls to this target.">
               <i class="bi bi-check-lg me-1"></i>{{ action }}
             </button>
-            <a href="{{ url_for('dispatcher') }}" class="btn btn-outline-secondary">Cancel</a>
+            <a href="{{ url_for('dispatcher') }}" class="btn btn-outline-secondary"
+               data-tv-tip="Cancel|Discard and return to the Dispatcher list without adding an entry.">Cancel</a>
           </div>
         </form>
       </div>

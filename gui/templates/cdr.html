@@ -8,7 +8,8 @@
     <h4 class="mb-0">Call Detail Records</h4>
     <p class="text-secondary small mb-0">SIP transaction accounting log</p>
   </div>
-  <a href="{{ url_for('cdr_export') }}" class="btn btn-outline-secondary">
+  <a href="{{ url_for('cdr_export') }}" class="btn btn-outline-secondary"
+     data-tv-tip="Export CSV|Download the currently filtered call records as a CSV file. Up to 10,000 rows are exported. Apply date and keyword filters first to narrow the results.">
     <i class="bi bi-download me-1"></i>Export CSV
   </a>
 </div>
@@ -32,10 +33,12 @@
              value="{{ q }}" placeholder="Search…">
     </div>
     <div class="col-md-2 d-flex gap-1">
-      <button class="btn btn-tv btn-sm flex-fill" type="submit">
+      <button class="btn btn-tv btn-sm flex-fill" type="submit"
+              data-tv-tip="Apply Filters|Search call records using the date range and keyword you entered. Results are paginated with 50 records per page.">
         <i class="bi bi-search"></i>
       </button>
-      <a href="{{ url_for('cdr') }}" class="btn btn-outline-secondary btn-sm">
+      <a href="{{ url_for('cdr') }}" class="btn btn-outline-secondary btn-sm"
+         data-tv-tip="Clear Filters|Remove all date and keyword filters and show all call detail records.">
         <i class="bi bi-x"></i>
       </a>
     </div>

@@ -8,7 +8,8 @@
     <h4 class="mb-0">ACL / Permissions</h4>
     <p class="text-secondary small mb-0">IP-based access control for Kamailio routing</p>
   </div>
-  <a href="{{ url_for('permission_add') }}" class="btn btn-tv">
+  <a href="{{ url_for('permission_add') }}" class="btn btn-tv"
+     data-tv-tip="Add ACL Entry|Whitelist an IP address or subnet in the Kamailio access control list. SIP requests from non-whitelisted IPs will be rejected.">
     <i class="bi bi-shield-plus me-1"></i>Add Entry
   </a>
 </div>
@@ -46,7 +47,8 @@
                     class="d-inline"
                     onsubmit="return confirm('Remove ACL entry {{ a.ip_addr }}?')">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button class="btn btn-sm btn-outline-danger">
+                <button class="btn btn-sm btn-outline-danger"
+                        data-tv-tip="Delete ACL Entry|Remove this IP address from the Kamailio whitelist. SIP requests from this IP will be rejected immediately after deletion.">
                   <i class="bi bi-trash"></i>
                 </button>
               </form>

@@ -34,7 +34,7 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn btn-sm btn-outline-warning"
                     onclick="return confirm('Restart {{ name }}?')"
-                    title="Restart {{ name }}">
+                    data-tv-tip="Restart {{ name }}|Restart the {{ name }} service. This will briefly interrupt it for a few seconds. Active SIP calls may be affected.">
               <i class="bi bi-arrow-clockwise"></i>
             </button>
           </form>
@@ -85,21 +85,24 @@
         <form method="POST" action="{{ url_for('service_restart', svc='kamailio') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="btn btn-outline-warning btn-sm w-100"
-                  onclick="return confirm('Restart Kamailio?')">
+                  onclick="return confirm('Restart Kamailio?')"
+                  data-tv-tip="Restart Kamailio|Reload and restart the Kamailio SIP proxy. All active calls will be interrupted for a few seconds while the service restarts.">
             <i class="bi bi-arrow-clockwise me-1"></i>Restart Kamailio
           </button>
         </form>
         <form method="POST" action="{{ url_for('service_restart', svc='tvaritam') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="btn btn-outline-secondary btn-sm w-100"
-                  onclick="return confirm('Restart TVARITAM GUI?')">
+                  onclick="return confirm('Restart TVARITAM GUI?')"
+                  data-tv-tip="Restart TVARITAM GUI|Restart the Gunicorn web application server. Your browser will briefly lose connection and reconnect automatically within a few seconds.">
             <i class="bi bi-arrow-clockwise me-1"></i>Restart GUI
           </button>
         </form>
         <form method="POST" action="{{ url_for('service_restart', svc='nginx') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="btn btn-outline-secondary btn-sm w-100"
-                  onclick="return confirm('Restart Nginx?')">
+                  onclick="return confirm('Restart Nginx?')"
+                  data-tv-tip="Restart Nginx|Restart the Nginx reverse proxy. The management web interface will be briefly unavailable (a few seconds) while Nginx restarts.">
             <i class="bi bi-arrow-clockwise me-1"></i>Restart Nginx
           </button>
         </form>

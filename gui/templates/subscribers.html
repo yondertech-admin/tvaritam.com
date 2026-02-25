@@ -8,7 +8,8 @@
     <h4 class="mb-0">Subscribers</h4>
     <p class="text-secondary small mb-0">SIP user accounts registered on this platform</p>
   </div>
-  <a href="{{ url_for('subscriber_add') }}" class="btn btn-tv">
+  <a href="{{ url_for('subscriber_add') }}" class="btn btn-tv"
+     data-tv-tip="Add Subscriber|Create a new SIP user account with a username, domain and password. Credentials are stored as HA1/HA1b hashes for SIP digest authentication.">
     <i class="bi bi-person-plus me-1"></i>Add Subscriber
   </a>
 </div>
@@ -17,11 +18,13 @@
 <form class="mb-3 d-flex gap-2" method="GET">
   <input class="form-control" name="q" value="{{ q }}"
          placeholder="Search by username or domain…" style="max-width:320px;">
-  <button class="btn btn-outline-secondary" type="submit">
+  <button class="btn btn-outline-secondary" type="submit"
+          data-tv-tip="Search|Filter the subscriber list by username or domain name. Partial matches are supported.">
     <i class="bi bi-search"></i>
   </button>
   {% if q %}
-    <a href="{{ url_for('subscribers') }}" class="btn btn-outline-danger">
+    <a href="{{ url_for('subscribers') }}" class="btn btn-outline-danger"
+       data-tv-tip="Clear Search|Remove the current search filter and show all subscribers.">
       <i class="bi bi-x"></i>
     </a>
   {% endif %}
@@ -50,7 +53,8 @@
             <td class="small text-secondary">{{ sub.rpid or '–' }}</td>
             <td class="text-end">
               <a href="{{ url_for('subscriber_edit', sid=sub.id) }}"
-                 class="btn btn-sm btn-outline-secondary me-1">
+                 class="btn btn-sm btn-outline-secondary me-1"
+                 data-tv-tip="Edit Subscriber|Update this subscriber's password or email address. The username and domain cannot be changed after creation.">
                 <i class="bi bi-pencil"></i>
               </a>
               <form method="POST"
@@ -59,7 +63,8 @@
                     onsubmit="return confirm('Delete {{ sub.username }}@{{ sub.domain }}?')">
                 {{ csrf_token() if csrf_token is defined }}
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button class="btn btn-sm btn-outline-danger">
+                <button class="btn btn-sm btn-outline-danger"
+                        data-tv-tip="Delete Subscriber|Permanently remove this SIP user account and their authentication credentials. This action cannot be undone.">
                   <i class="bi bi-trash"></i>
                 </button>
               </form>
@@ -82,7 +87,8 @@
       <nav>
         <ul class="pagination pagination-sm mb-0">
           <li class="page-item {% if not pager.has_prev %}disabled{% endif %}">
-            <a class="page-link" href="?page={{ pager.prev_num }}&q={{ q }}">‹</a>
+            <a class="page-link" href="?page={{ pager.prev_num }}&q={{ q }}"
+               data-tv-tip="Previous Page|Go to the previous page of subscribers.">‹</a>
           </li>
           {% for p in pager.iter_pages(left_edge=1,right_edge=1,left_current=2,right_current=2) %}
             {% if p %}
@@ -94,7 +100,8 @@
             {% endif %}
           {% endfor %}
           <li class="page-item {% if not pager.has_next %}disabled{% endif %}">
-            <a class="page-link" href="?page={{ pager.next_num }}&q={{ q }}">›</a>
+            <a class="page-link" href="?page={{ pager.next_num }}&q={{ q }}"
+               data-tv-tip="Next Page|Go to the next page of subscribers.">›</a>
           </li>
         </ul>
       </nav>

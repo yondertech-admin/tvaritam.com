@@ -145,6 +145,37 @@
       #sidebar.show { transform: none; }
       #main-content { margin-left: 0; }
     }
+
+    /* ── hover tooltips ── */
+    #tv-tooltip {
+      position: fixed;
+      z-index: 99999;
+      max-width: 300px;
+      background: #0d1a30;
+      border: 1px solid var(--tv-accent);
+      border-radius: .5rem;
+      padding: .6rem .9rem;
+      font-size: .8rem;
+      color: var(--tv-text);
+      line-height: 1.55;
+      pointer-events: none;
+      box-shadow: 0 8px 32px rgba(0,0,0,.6), 0 0 0 1px rgba(0,212,170,.08);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .18s ease, transform .18s ease;
+    }
+    #tv-tooltip.tv-tip-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #tv-tooltip .tv-tip-title {
+      font-weight: 700;
+      color: var(--tv-accent);
+      margin-bottom: .25rem;
+    }
+    #tv-tooltip .tv-tip-body {
+      color: #94a3b8;
+    }
   </style>
   {% block extra_css %}{% endblock %}
 </head>
@@ -152,7 +183,8 @@
 
 {# ── Sidebar ── #}
 <nav id="sidebar">
-  <a href="{{ url_for('dashboard') }}" class="sidebar-brand d-block">
+  <a href="{{ url_for('dashboard') }}" class="sidebar-brand d-block"
+     data-tv-tip="Dashboard|Go to the real-time overview of your entire TVARITAM SIP platform">
     <div class="brand-name">{{ app_name }}</div>
     <div class="brand-tag">{{ app_tagline }}</div>
   </a>
@@ -160,48 +192,58 @@
   <div class="mt-2">
     <div class="nav-section">Overview</div>
     <a href="{{ url_for('dashboard') }}"
-       class="nav-link {% if request.endpoint=='dashboard' %}active{% endif %}">
+       class="nav-link {% if request.endpoint=='dashboard' %}active{% endif %}"
+       data-tv-tip="Dashboard|Live overview of subscribers, domains, active registrations and today's call traffic">
       <i class="bi bi-speedometer2"></i> Dashboard
     </a>
 
     <div class="nav-section">SIP Management</div>
     <a href="{{ url_for('subscribers') }}"
-       class="nav-link {% if 'subscriber' in request.endpoint %}active{% endif %}">
+       class="nav-link {% if 'subscriber' in request.endpoint %}active{% endif %}"
+       data-tv-tip="Subscribers|Create, edit and delete SIP user accounts. Each subscriber has a username, domain and digest authentication credentials.">
       <i class="bi bi-people"></i> Subscribers
     </a>
     <a href="{{ url_for('domains') }}"
-       class="nav-link {% if 'domain' in request.endpoint %}active{% endif %}">
+       class="nav-link {% if 'domain' in request.endpoint %}active{% endif %}"
+       data-tv-tip="Domains|Add or remove SIP domains that this Kamailio server will serve and authenticate users for.">
       <i class="bi bi-globe2"></i> Domains
     </a>
     <a href="{{ url_for('dispatcher') }}"
-       class="nav-link {% if 'dispatcher' in request.endpoint %}active{% endif %}">
+       class="nav-link {% if 'dispatcher' in request.endpoint %}active{% endif %}"
+       data-tv-tip="Dispatcher|Configure load-balancing groups and failover destinations for outbound SIP routing. Kamailio distributes calls across these targets.">
       <i class="bi bi-diagram-3"></i> Dispatcher
     </a>
     <a href="{{ url_for('permissions') }}"
-       class="nav-link {% if 'permission' in request.endpoint %}active{% endif %}">
+       class="nav-link {% if 'permission' in request.endpoint %}active{% endif %}"
+       data-tv-tip="ACL / Permissions|Whitelist specific IP addresses or subnets allowed to send SIP requests to this server. Unlisted IPs are blocked by Kamailio.">
       <i class="bi bi-shield-check"></i> ACL / Permissions
     </a>
     <a href="{{ url_for('registrations') }}"
-       class="nav-link {% if 'registration' in request.endpoint %}active{% endif %}">
+       class="nav-link {% if 'registration' in request.endpoint %}active{% endif %}"
+       data-tv-tip="Registrations|All SIP devices currently online and registered with this server. This list refreshes every 15 seconds automatically.">
       <i class="bi bi-telephone-inbound"></i> Registrations
     </a>
 
     <div class="nav-section">Reporting</div>
     <a href="{{ url_for('cdr') }}"
-       class="nav-link {% if 'cdr' in request.endpoint %}active{% endif %}">
+       class="nav-link {% if 'cdr' in request.endpoint %}active{% endif %}"
+       data-tv-tip="CDR / Accounting|Browse and export all SIP call detail records. Filter by date range, source IP, destination user or Call-ID.">
       <i class="bi bi-journal-text"></i> CDR / Accounting
     </a>
 
     <div class="nav-section">Administration</div>
     <a href="{{ url_for('system') }}"
-       class="nav-link {% if request.endpoint=='system' %}active{% endif %}">
+       class="nav-link {% if request.endpoint=='system' %}active{% endif %}"
+       data-tv-tip="System|Monitor the health of Kamailio, MySQL and Nginx services, view live Kamailio runtime statistics, and restart services.">
       <i class="bi bi-hdd-rack"></i> System
     </a>
     <a href="{{ url_for('settings') }}"
-       class="nav-link {% if request.endpoint=='settings' %}active{% endif %}">
+       class="nav-link {% if request.endpoint=='settings' %}active{% endif %}"
+       data-tv-tip="Settings|Change the admin login password and view platform version, directory paths and stack information.">
       <i class="bi bi-gear"></i> Settings
     </a>
-    <a href="{{ url_for('logout') }}" class="nav-link text-danger">
+    <a href="{{ url_for('logout') }}" class="nav-link text-danger"
+       data-tv-tip="Log Out|End your admin session and return to the login page. Any unsaved changes will be lost.">
       <i class="bi bi-box-arrow-left"></i> Log Out
     </a>
   </div>
@@ -257,5 +299,80 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 {% block extra_js %}{% endblock %}
+
+<script>
+/* ── TVARITAM Hover Tooltips (4-second delay) ── */
+(function () {
+  var tip = document.createElement('div');
+  tip.id = 'tv-tooltip';
+  tip.innerHTML = '<div class="tv-tip-title"></div><div class="tv-tip-body"></div>';
+  document.body.appendChild(tip);
+
+  var titleEl = tip.querySelector('.tv-tip-title');
+  var bodyEl  = tip.querySelector('.tv-tip-body');
+  var timer   = null;
+  var activeEl = null;
+
+  function findTarget(el) {
+    while (el && el !== document.body) {
+      if (el.dataset && el.dataset.tvTip) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function positionTip(el) {
+    var rect   = el.getBoundingClientRect();
+    var tipW   = 300;
+    var margin = 10;
+    var left   = rect.left + rect.width / 2 - tipW / 2;
+    var top    = rect.bottom + margin;
+
+    /* clamp horizontally */
+    left = Math.max(margin, Math.min(left, window.innerWidth - tipW - margin));
+
+    /* flip above element if not enough room below */
+    if (top + 120 > window.innerHeight) {
+      top = rect.top - 120 - margin;
+    }
+
+    tip.style.left  = left + 'px';
+    tip.style.top   = top  + 'px';
+    tip.style.width = tipW + 'px';
+  }
+
+  function showTip(el) {
+    var raw   = el.dataset.tvTip;
+    var parts = raw.split('|');
+    titleEl.textContent = parts[0] || '';
+    bodyEl.textContent  = parts[1] || parts[0] || '';
+    positionTip(el);
+    tip.classList.add('tv-tip-visible');
+  }
+
+  function hideTip() {
+    clearTimeout(timer);
+    timer    = null;
+    activeEl = null;
+    tip.classList.remove('tv-tip-visible');
+  }
+
+  document.addEventListener('mouseover', function (e) {
+    var el = findTarget(e.target);
+    if (!el || el === activeEl) return;
+    if (activeEl) hideTip();
+    activeEl = el;
+    timer = setTimeout(function () { showTip(el); }, 4000);
+  });
+
+  document.addEventListener('mouseout', function (e) {
+    var el = findTarget(e.target);
+    if (el && el === activeEl) hideTip();
+  });
+
+  document.addEventListener('click', hideTip);
+  document.addEventListener('scroll', hideTip, true);
+})();
+</script>
 </body>
 </html>

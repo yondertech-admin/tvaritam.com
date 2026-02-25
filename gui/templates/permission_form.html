@@ -41,10 +41,12 @@
             </div>
           </div>
           <div class="d-flex gap-2 mt-2">
-            <button type="submit" class="btn btn-tv px-4">
+            <button type="submit" class="btn btn-tv px-4"
+                    data-tv-tip="Save ACL Entry|Add this IP address or subnet to the Kamailio access control list. Kamailio will reload permissions automatically so the rule takes effect immediately.">
               <i class="bi bi-check-lg me-1"></i>{{ action }}
             </button>
-            <a href="{{ url_for('permissions') }}" class="btn btn-outline-secondary">Cancel</a>
+            <a href="{{ url_for('permissions') }}" class="btn btn-outline-secondary"
+               data-tv-tip="Cancel|Discard and return to the ACL / Permissions list without adding a rule.">Cancel</a>
           </div>
         </form>
       </div>

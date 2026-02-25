@@ -8,7 +8,8 @@
     <h4 class="mb-0">Dispatcher</h4>
     <p class="text-secondary small mb-0">Load-balancing and failover destination groups</p>
   </div>
-  <a href="{{ url_for('dispatcher_add') }}" class="btn btn-tv">
+  <a href="{{ url_for('dispatcher_add') }}" class="btn btn-tv"
+     data-tv-tip="Add Dispatcher Entry|Add a new SIP destination URI to a load-balancing group. Kamailio distributes outbound calls across all active entries in the same set ID.">
     <i class="bi bi-plus-circle me-1"></i>Add Entry
   </a>
 </div>
@@ -46,7 +47,8 @@
                     class="d-inline"
                     onsubmit="return confirm('Remove dispatcher entry {{ d.id }}?')">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button class="btn btn-sm btn-outline-danger">
+                <button class="btn btn-sm btn-outline-danger"
+                        data-tv-tip="Delete Entry|Remove this SIP destination from the dispatcher table. Kamailio will immediately stop routing calls to this target.">
                   <i class="bi bi-trash"></i>
                 </button>
               </form>

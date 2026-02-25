@@ -25,7 +25,8 @@
             {{ form.confirm_pass.label(class="form-label") }}
             {{ form.confirm_pass(class="form-control", placeholder="Confirm new password") }}
           </div>
-          <button type="submit" class="btn btn-tv">
+          <button type="submit" class="btn btn-tv"
+                  data-tv-tip="Update Password|Save the new admin password. It will be written to the .env file and take effect immediately on your next login.">
             <i class="bi bi-check-lg me-1"></i>Update Password
           </button>
         </form>

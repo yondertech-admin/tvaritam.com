@@ -8,7 +8,8 @@
     <h4 class="mb-0">Domains</h4>
     <p class="text-secondary small mb-0">SIP domains served by this Kamailio instance</p>
   </div>
-  <a href="{{ url_for('domain_add') }}" class="btn btn-tv">
+  <a href="{{ url_for('domain_add') }}" class="btn btn-tv"
+     data-tv-tip="Add Domain|Register a new SIP domain that Kamailio will serve. Subscribers can then be created under this domain (e.g. alice@yourdomain.com).">
     <i class="bi bi-plus-circle me-1"></i>Add Domain
   </a>
 </div>
@@ -37,7 +38,8 @@
                     class="d-inline"
                     onsubmit="return confirm('Remove domain {{ d.domain }}?')">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button class="btn btn-sm btn-outline-danger">
+                <button class="btn btn-sm btn-outline-danger"
+                        data-tv-tip="Delete Domain|Remove this domain from Kamailio. Subscribers registered under this domain should be deleted or migrated first.">
                   <i class="bi bi-trash"></i>
                 </button>
               </form>
